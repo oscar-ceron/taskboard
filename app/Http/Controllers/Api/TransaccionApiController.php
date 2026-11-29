@@ -28,7 +28,7 @@ class TransaccionApiController extends Controller
 
     private function autorizar(Transaccion $t): void
     {
-        abort_unless($t->comercio->user_id === auth()->id, 404);
+        abort_unless($t->comercio->user_id === auth()->id(), 404);
     }
 
     /**

@@ -16,6 +16,7 @@ class TransaccionResource extends JsonResource
     {
         return [ 
             'id'      => $this->id, 
+            'comercio_id' => $this->comercio_id,
             'cliente' => $this->cliente_nombre, 
             'monto'   => (float) $this->monto, 
             'estado'  => $this->estado, 

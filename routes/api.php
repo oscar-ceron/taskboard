@@ -22,7 +22,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/yo', [AuthApiController::class, 'yo']); 
     Route::post('/logout', [AuthApiController::class, 'logout']); 
   
-    // Las rutas de la Semana 13 se mueven aquí dentro: 
     Route::get('/comercios', function (Request $request){
         return ComercioResource::collection(
             $request->user()->comercios()->orderBy('nombre_comercio')->get()
@@ -36,7 +35,7 @@ Route::middleware('auth:sanctum')->group(function () {
     });
 
     Route::apiResource('transacciones', TransaccionApiController::class)
-        ->parameters(['transacciones' => 'transaccion']);
+        ->parameters(['transacciones' => 'transaccion']);   
 
     Route::get('/tokens', function (Request $request) { 
         return $request->user()->tokens()

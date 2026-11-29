@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Cliente TaskBoard</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; }
+    .badge { display: inline-block; margin-left: .5rem; padding: 0 .5rem;
+             border-radius: 999px; background: #e6f4ea; color: #1e6b34; font-size: .85em; }
+    #barra { display: flex; justify-content: space-between; align-items: center; }
+  </style>
+</head>
+<body>
+  <h1>Tienda en línea · Mis comercios en TaskBoard</h1>
+
+  <form id="login">
+    <input id="email" type="email" value="ana@taskboard.test">
+    <input id="password" type="password" value="password123">
+    <button type="submit">Entrar</button>
+  </form>
+
+  <section id="panel" hidden>
+    <div id="barra">
+      <strong>Panel de comercios</strong>
+      <button id="salir" type="button">Salir</button>
+    </div>
+    <ul id="lista"></ul>
+  </section>
+
+  <p id="estado"></p>
+
+  <script>
+    const base = '/api';
+    let token = null;   // en memoria: se pierde al recargar
+
+    const $ = (id) => document.getElementById(id);
+
+    // Error propio para cortar el flujo cuando la API responde 401
+    class NoAutorizado extends Error {}
+
+    // ---------- Vistas ----------
+    function mostrarLogin(mensaje = '') {
+      token = null;                       // borra el token de la variable
+      $('lista').replaceChildren();       // limpia datos del usuario anterior
+      $('panel').hidden = true;
+      $('login').hidden = false;
+      $('estado').textContent = mensaje;
+    }
+
+    function mostrarPanel() {
+      $('login').hidden = true;
+      $('panel').hidden = false;
+    }
+
+    // ---------- Cliente HTTP central ----------
+    // Todas las peticiones pasan por aquí: si alguna responde 401,
+    // se vuelve a mostrar el formulario (criterio 3).
+    async function api(ruta, opciones = {}) {
+      const url = ruta.startsWith('http') ? ruta : base + ruta;
+      const r = await fetch(url, {
+        ...opciones,
+        headers: {
+          'Accept': 'application/json',
+          ...(opciones.body ? { 'Content-Type': 'application/json' } : {}),
+          ...(token ? { 'Authorization': 'Bearer ' + token } : {}),
+          ...(opciones.headers || {}),
+        },
+      });
+      if (r.status === 401) {
+        mostrarLogin('Sesión vencida o token inválido: vuelve a entrar.');
+        throw new NoAutorizado();
+      }
+      return r;
+    }
+
+    // ---------- Login ----------
+    $('login').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const r = await fetch(base + '/login', {
+        method: 'POST',
+        headers: { 'Accept': 'application/json', 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: $('email').value,
+          password: $('password').value,
+          dispositivo: 'cliente-web',
+        }),
+      });
+      if (r.status !== 201) {
+        $('estado').textContent = 'Credenciales incorrectas (' + r.status + ')';
+        return;
+      }
+      token = (await r.json()).token;
+      mostrarPanel();
+      cargarPanel();
+    });
+
+    // ---------- Logout (criterio 2) ----------
+    $('salir').addEventListener('click', async () => {
+      try {
+        await api('/logout', { method: 'POST' });
+      } catch (err) {
+        if (err instanceof NoAutorizado) return; // ya se mostró el login
+        console.error(err);
+      }
+      mostrarLogin('Sesión cerrada.');
+    });
+
+    // ---------- Datos ----------
+    // Cuenta transacciones Completadas por comercio_id (criterio 1).
+    // Si la API pagina, sigue links.next hasta recorrer todas las páginas.
+    async function contarCompletadas() {
+      const conteo = new Map();
+      let url = '/transacciones?estado=Completada';
+      while (url) {
+        const r = await api(url);
+        if (!r.ok) throw new Error('transacciones ' + r.status);
+        const json = await r.json();
+        const filas = Array.isArray(json) ? json : (json.data ?? []);
+        for (const t of filas) {
+          const id = String(t.comercio_id);
+          conteo.set(id, (conteo.get(id) ?? 0) + 1);
+        }
+        url = json.links?.next ?? null;
+      }
+      return conteo;
+    }
+
+    async function cargarPanel() {
+      $('estado').textContent = 'Cargando…';
+      try {
+        const [rComercios, conteo] = await Promise.all([
+          api('/comercios'),
+          contarCompletadas(),
+        ]);
+        if (!rComercios.ok) throw new Error('comercios ' + rComercios.status);
+        const { data } = await rComercios.json();
+
+        // Construcción con nodos y textContent, nunca innerHTML (criterio 4)
+        const lista = $('lista');
+        lista.replaceChildren();
+        data.forEach(c => {
+          const li = document.createElement('li');
+          li.textContent = c.nombre + ' · ' + (c.rubro ?? 'Sin rubro') + ' · #' + c.id;
+
+          const badge = document.createElement('span');
+          badge.className = 'badge';
+          const n = conteo.get(String(c.id)) ?? 0;
+          badge.textContent = n + (n === 1 ? ' completada' : ' completadas');
+
+          li.appendChild(badge);
+          lista.appendChild(li);
+        });
+        $('estado').textContent = data.length + ' comercio(s)';
+      } catch (err) {
+        if (err instanceof NoAutorizado) return;  // el login ya está visible
+        $('estado').textContent = 'Error al cargar: ' + err.message;
+      }
+    }
+  </script>
+</body>
+</html>
