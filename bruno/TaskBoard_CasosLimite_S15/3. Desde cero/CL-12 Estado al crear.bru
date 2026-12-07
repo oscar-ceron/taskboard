@@ -1,0 +1,41 @@
+meta {
+  name: CL-12 · Estado al crear
+  type: http
+  seq: 6
+}
+
+post {
+  url: {{host}}/transacciones
+  body: json
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "comercio_id": 1,
+    "cliente_nombre": "Luis Mena",
+    "monto": 25.5,
+    "estado": "Completada"
+  }
+}
+
+tests {
+  // ⚠ Contrato ambiguo: nadie decidió si el estado enviado al crear se rechaza (422)
+  // o se ignora (201). Solo se verifica lo que SÍ es seguro:
+  // la transacción nunca debe nacer "Completada".
+  test("CL-12 no crea la transacción como Completada", function () {
+    const body = res.getBody();
+    const estado = body && body.data ? body.data.estado : null;
+    expect(estado).to.not.equal("Completada");
+  });
+}
+
+docs {
+  CASO DESDE CERO · Contrato: ¿qué pasa si el cliente envía "estado" al crear?
+  No se pudo escribir el esperado: en la bitácora queda como ⚠ Contrato ambiguo.
+  Hoy responde 201, ignora el campo y la respuesta trae "estado": null (ver CL-16 / E-02).
+}

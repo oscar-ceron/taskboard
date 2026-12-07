@@ -1,0 +1,38 @@
+meta {
+  name: CL-08 · cliente_nombre de 255
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{host}}/transacciones
+  body: json
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "comercio_id": 1,
+    "cliente_nombre": "{{nombreLargo}}",
+    "monto": 25.5
+  }
+}
+
+script:pre-request {
+  bru.setVar("nombreLargo", "a".repeat(255));
+}
+
+tests {
+  test("CL-08 responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}
+
+docs {
+  CASO DESDE CERO · Valor límite: 255 es el máximo (max:255, columna varchar(255)).
+  El nombre se genera en Script → Pre Request. Esperado: 201.
+}

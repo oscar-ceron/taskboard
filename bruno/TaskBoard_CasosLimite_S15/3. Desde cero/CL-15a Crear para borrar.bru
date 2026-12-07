@@ -1,0 +1,39 @@
+meta {
+  name: CL-15a · Crear transacción para borrar
+  type: http
+  seq: 9
+}
+
+post {
+  url: {{host}}/transacciones
+  body: json
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "comercio_id": 1,
+    "cliente_nombre": "Para borrar",
+    "monto": 10.0
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("idBorrar", res.getBody().data.id);
+  }
+}
+
+tests {
+  test("CL-15a responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+}
+
+docs {
+  CASO DESDE CERO · Idempotencia, paso 1: crea la transacción y guarda su id en {{idBorrar}}.
+}

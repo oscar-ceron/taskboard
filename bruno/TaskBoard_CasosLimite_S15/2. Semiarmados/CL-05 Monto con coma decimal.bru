@@ -1,0 +1,41 @@
+meta {
+  name: CL-05 · Monto con coma decimal
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{host}}/transacciones
+  body: json
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "comercio_id": 1,
+    "cliente_nombre": "Luis Mena",
+    "monto": "25,50"
+  }
+}
+
+tests {
+  test("CL-05 responde 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("CL-05 el error está en monto", function () {
+    expect(res.getBody().errors).to.have.property("monto");
+  });
+}
+
+docs {
+  CASO SEMIARMADO
+  
+  Partición de equivalencia: número escrito con coma, como en muchos países.
+  
+  Tu tarea: decide el código y el mensaje esperados, completa la prueba, ejecútala y registra el resultado en la bitácora.
+}

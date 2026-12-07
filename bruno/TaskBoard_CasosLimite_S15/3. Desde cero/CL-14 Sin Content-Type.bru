@@ -1,0 +1,34 @@
+meta {
+  name: CL-14 · JSON sin Content-Type
+  type: http
+  seq: 8
+}
+
+post {
+  url: {{host}}/transacciones
+  body: text
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+body:text {
+  {
+    "comercio_id": 1,
+    "cliente_nombre": "Luis Mena",
+    "monto": 25.5
+  }
+}
+
+tests {
+  test("CL-14 responde 422 (nunca 500)", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+}
+
+docs {
+  CASO DESDE CERO · Caso negativo: JSON válido enviado como texto plano.
+  El Body en modo Text hace que Bruno no agregue Content-Type: application/json. Esperado: 422.
+}

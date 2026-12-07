@@ -1,0 +1,26 @@
+meta {
+  name: CL-15c · DELETE (segundo envío)
+  type: http
+  seq: 11
+}
+
+delete {
+  url: {{host}}/transacciones/{{idBorrar}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("CL-15 segundo DELETE responde 404", function () {
+    expect(res.getStatus()).to.equal(404);
+  });
+}
+
+docs {
+  CASO DESDE CERO · Idempotencia, mismo DELETE otra vez. Esperado: 404.
+  El código cambia, pero el estado final de la base es el mismo.
+}

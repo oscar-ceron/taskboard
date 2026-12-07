@@ -1,0 +1,43 @@
+meta {
+  name: CL-09 · Tres decimales
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{host}}/transacciones
+  body: json
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "comercio_id": 1,
+    "cliente_nombre": "Luis Mena",
+    "monto": 25.999
+  }
+}
+
+tests {
+  test("CL-09 responde 422", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+
+  test("CL-09 el error está en monto", function () {
+    expect(res.getBody().errors).to.have.property("monto");
+  });
+
+  // HOY FALLA (E-01): responde 201. Se pone en verde al corregir la validación.
+}
+
+docs {
+  CASO SEMIARMADO
+  
+  Partición de equivalencia: números con más de dos decimales.
+  
+  Tu tarea: decide el código y el mensaje esperados, completa la prueba, ejecútala y registra el resultado en la bitácora.
+}

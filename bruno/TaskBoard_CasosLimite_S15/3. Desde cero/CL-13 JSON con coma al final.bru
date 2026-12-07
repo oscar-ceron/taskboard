@@ -1,0 +1,36 @@
+meta {
+  name: CL-13 · JSON con coma al final
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{host}}/transacciones
+  body: text
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+  Content-Type: application/json
+}
+
+body:text {
+  {
+    "comercio_id": 1,
+    "cliente_nombre": "Luis",
+    "monto": 25.50,
+  }
+}
+
+tests {
+  test("CL-13 responde 422 (nunca 500)", function () {
+    expect(res.getStatus()).to.equal(422);
+  });
+}
+
+docs {
+  CASO DESDE CERO · Caso negativo: JSON mal escrito.
+  El Body va en modo Text (el editor JSON no lo deja enviar) con Content-Type = application/json.
+  Esperado: 422, nunca 500.
+}

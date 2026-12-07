@@ -1,0 +1,39 @@
+meta {
+  name: CL-17 · PUT para actualizar estado (propio)
+  type: http
+  seq: 13
+}
+
+put {
+  url: {{host}}/transacciones/{{idPropio}}
+  body: json
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "estado": "Completada"
+  }
+}
+
+tests {
+  test("CL-17 responde 200", function () {
+    expect(res.getStatus()).to.equal(200);
+  });
+
+  test("CL-17 devuelve la transacción actualizada", function () {
+    const body = res.getBody();
+    expect(body).to.have.property("data");
+    expect(body.data.estado).to.equal("Completada");
+  });
+}
+
+docs {
+  CASO PROPIO · Contrato: apiResource expone PUT /transacciones/{id}. Usa el id creado en CL-16.
+  Esperado: 200 con la transacción y su nuevo estado.
+  HOY FALLA (E-03): responde 200 con cuerpo vacío y no cambia nada (update() está vacío).
+}

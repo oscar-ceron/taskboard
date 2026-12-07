@@ -1,0 +1,25 @@
+meta {
+  name: CL-15b · DELETE (primer envío)
+  type: http
+  seq: 10
+}
+
+delete {
+  url: {{host}}/transacciones/{{idBorrar}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("CL-15 primer DELETE responde 204", function () {
+    expect(res.getStatus()).to.equal(204);
+  });
+}
+
+docs {
+  CASO DESDE CERO · Idempotencia, primer envío. Esperado: 204 y la transacción deja de existir.
+}

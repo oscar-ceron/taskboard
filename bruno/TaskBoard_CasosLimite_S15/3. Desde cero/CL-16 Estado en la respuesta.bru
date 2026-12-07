@@ -1,0 +1,44 @@
+meta {
+  name: CL-16 · Estado Iniciada en la respuesta (propio)
+  type: http
+  seq: 12
+}
+
+post {
+  url: {{host}}/transacciones
+  body: json
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+body:json {
+  {
+    "comercio_id": 1,
+    "cliente_nombre": "Luis Mena",
+    "monto": 25.5
+  }
+}
+
+script:post-response {
+  if (res.getStatus() === 201) {
+    bru.setVar("idPropio", res.getBody().data.id);
+  }
+}
+
+tests {
+  test("CL-16 responde 201", function () {
+    expect(res.getStatus()).to.equal(201);
+  });
+
+  test("CL-16 la transacción nace Iniciada", function () {
+    expect(res.getBody().data.estado).to.equal("Iniciada");
+  });
+}
+
+docs {
+  CASO PROPIO · Contrato: toda transacción nace "Iniciada" (valor por defecto de la columna).
+  Esperado: 201 con "estado": "Iniciada". HOY FALLA (E-02): la respuesta trae "estado": null.
+}
