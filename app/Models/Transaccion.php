@@ -20,6 +20,14 @@ class Transaccion extends Model
         'estado',
     ];
 
+    /**
+     * E-02 (CL-16): valor por defecto en el modelo, igual al de la columna.
+     * Sin esto, create() no conoce el estado y la respuesta trae "estado": null.
+     */
+    protected $attributes = [
+        'estado' => 'Iniciada',
+    ];
+
     protected $casts = [
         'monto' => 'decimal:2',
     ];

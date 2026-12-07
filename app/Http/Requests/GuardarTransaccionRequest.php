@@ -27,7 +27,10 @@ class GuardarTransaccionRequest extends FormRequest
             'comercio_id' => ['required', 
                 Rule::exists('comercios', 'id')->where('user_id', $this->user()->id)],
             'cliente_nombre' => 'required|string|max:255|min:3',
-            'monto' => 'required|numeric|min:0.01|max:10000',
+            // E-01 (CL-09): decimal:0,2 acepta 25, 25.5 y 25.50, pero rechaza 25.999.
+            'monto' => 'required|numeric|decimal:0,2|min:0.01|max:10000',
+            // CL-12: el estado no se elige al crear; toda transacción nace Iniciada.
+            'estado' => ['prohibited'],
         ];
     }
 
@@ -39,7 +42,9 @@ class GuardarTransaccionRequest extends FormRequest
             'monto.required' => 'Debes indicar un monto.',
             'monto.numeric' => 'El monto debe ser un número.',
             'monto.min' => 'El monto debe ser mayor a cero.',
-            'monto.max' => 'El monto es demasiado alto.',
+            'monto.max' => 'El monto no puede superar 10,000.00.',
+            'monto.decimal' => 'El monto admite como máximo dos decimales.',
+            'estado.prohibited' => 'El estado no se envía al crear: toda transacción nace Iniciada.',
         ];
     }
 
